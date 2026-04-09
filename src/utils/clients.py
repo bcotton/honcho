@@ -1934,6 +1934,18 @@ async def honcho_llm_call_inner(
 
                     repaired_data = json.loads(final)
 
+                    # Fix explicit observations that use alternate field names
+                    if "explicit" in repaired_data and isinstance(
+                        repaired_data["explicit"], list
+                    ):
+                        for item in repaired_data["explicit"]:
+                            if isinstance(item, dict) and "content" not in item:
+                                # Map common alternate field names to "content"
+                                for alt in ("fact", "observation", "text", "statement"):
+                                    if alt in item:
+                                        item["content"] = item.pop(alt)
+                                        break
+
                     # Fix deductive observations that might be missing conclusion
                     if "deductive" in repaired_data and isinstance(
                         repaired_data["deductive"], list
